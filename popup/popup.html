@@ -43,20 +43,16 @@
       این صفحه سیستمی است و افزونه روی آن اجرا نمی‌شود.
     </div>
 
-    <!-- Animation Selector -->
-    <section class="card">
-      <div class="section-head">
-        <span class="card-label">انیمیشن تغییر جهت</span>
-        <span class="card-hint">در زمان راست‌چین یا چپ‌چین شدن</span>
+    <!-- Glass Light-Sweep Effect Toggle -->
+    <section class="card toggle-card">
+      <div class="toggle-info">
+        <span class="card-label">افکت تابش نور شیشه‌ای</span>
+        <span class="card-hint">فقط روی بلوک‌های در حال تغییر جهت</span>
       </div>
-      <div class="anim-grid" id="anim-grid">
-        <button type="button" class="anim-btn" data-anim="fade">فید نرم</button>
-        <button type="button" class="anim-btn" data-anim="glitch">گلیچ</button>
-        <button type="button" class="anim-btn" data-anim="slide">لغزش</button>
-        <button type="button" class="anim-btn" data-anim="blur">تاری و وضوح</button>
-        <button type="button" class="anim-btn" data-anim="wave">موج نرم</button>
-        <button type="button" class="anim-btn" data-anim="none">بدون انیمیشن</button>
-      </div>
+      <label class="switch" aria-label="فعال‌سازی افکت تابش نور شیشه‌ای">
+        <input type="checkbox" id="toggle-glass-effect" />
+        <span class="slider"></span>
+      </label>
     </section>
 
     <!-- Shortcut Recorder -->

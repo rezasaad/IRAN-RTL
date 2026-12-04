@@ -1,4 +1,4 @@
-/* IRAN RTL - Smart Block-Level RTL & Transition Animations */
+/* IRAN RTL - Smart Block-Level RTL & GPU-Accelerated Glass Light-Sweep Effect */
 
 .iran-rtl-block {
   direction: rtl !important;
@@ -13,116 +13,97 @@ textarea.iran-rtl-block {
   unicode-bidi: plaintext !important;
 }
 
-/* 1. Fade Animation */
-@keyframes iranRtlFade {
+/* Temporary positioning helper only for static elements during glass sweep */
+.iran-rtl-glass-pos {
+  position: relative !important;
+}
+
+.iran-rtl-glass-rtl,
+.iran-rtl-glass-ltr {
+  overflow: hidden !important;
+}
+
+.iran-rtl-glass-rtl::after,
+.iran-rtl-glass-ltr::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+  border-radius: inherit !important;
+  will-change: transform, opacity !important;
+}
+
+/* Glass Tilt Light-Sweep: Right-to-Left (when becoming RTL) */
+.iran-rtl-glass-rtl::after {
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(20, 184, 166, 0.14) 42%,
+    rgba(255, 255, 255, 0.48) 50%,
+    rgba(20, 184, 166, 0.14) 58%,
+    rgba(255, 255, 255, 0) 72%,
+    transparent 100%
+  ) !important;
+  animation: iranRtlGlassSweepRTL 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Glass Tilt Light-Sweep: Left-to-Right (when becoming LTR) */
+.iran-rtl-glass-ltr::after {
+  background: linear-gradient(
+    75deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 28%,
+    rgba(20, 184, 166, 0.14) 42%,
+    rgba(255, 255, 255, 0.48) 50%,
+    rgba(20, 184, 166, 0.14) 58%,
+    rgba(255, 255, 255, 0) 72%,
+    transparent 100%
+  ) !important;
+  animation: iranRtlGlassSweepLTR 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes iranRtlGlassSweepRTL {
   0% {
-    opacity: 0.15;
+    opacity: 0;
+    transform: translate3d(110%, 0, 0) skewX(-18deg);
   }
-  100% {
+  18% {
     opacity: 1;
   }
-}
-
-.iran-rtl-anim-fade {
-  animation: iranRtlFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-
-/* 2. Glitch Animation */
-@keyframes iranRtlGlitch {
-  0% {
-    opacity: 0.65;
-    transform: translate(0, 0) skewX(0deg);
-    text-shadow: 2px 0 #ef4444, -2px 0 #06b6d4;
-  }
-  20% {
-    transform: translate(-3px, 1px) skewX(-4deg);
-    text-shadow: -3px 0 #ef4444, 3px 0 #06b6d4;
-  }
-  40% {
-    transform: translate(3px, -1px) skewX(3deg);
-    text-shadow: 2px 0 #06b6d4, -2px 0 #ef4444;
-  }
-  60% {
-    opacity: 0.9;
-    transform: translate(-2px, 0) skewX(-2deg);
-    text-shadow: -1px 0 #ef4444, 1px 0 #06b6d4;
-  }
-  80% {
-    transform: translate(1px, 0) skewX(1deg);
-    text-shadow: 1px 0 #06b6d4, -1px 0 #ef4444;
+  82% {
+    opacity: 1;
   }
   100% {
-    opacity: 1;
-    transform: translate(0, 0) skewX(0deg);
-    text-shadow: none;
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0) skewX(-6deg);
   }
 }
 
-.iran-rtl-anim-glitch {
-  animation: iranRtlGlitch 0.42s steps(2, end) both !important;
-}
-
-/* 3. Slide Animation (RTL enter / LTR exit) */
-@keyframes iranRtlSlideIn {
+@keyframes iranRtlGlassSweepLTR {
   0% {
-    opacity: 0.2;
-    transform: translateX(-16px);
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0) skewX(18deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
   }
   100% {
-    opacity: 1;
-    transform: translateX(0);
+    opacity: 0;
+    transform: translate3d(110%, 0, 0) skewX(6deg);
   }
 }
 
-@keyframes iranRtlSlideOut {
-  0% {
-    opacity: 0.2;
-    transform: translateX(16px);
+@media (prefers-reduced-motion: reduce) {
+  .iran-rtl-glass-rtl::after,
+  .iran-rtl-glass-ltr::after {
+    animation: none !important;
+    display: none !important;
   }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.iran-rtl-anim-slide-in {
-  animation: iranRtlSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-
-.iran-rtl-anim-slide-out {
-  animation: iranRtlSlideOut 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-
-/* 4. Blur Pulse Animation */
-@keyframes iranRtlBlur {
-  0% {
-    opacity: 0.35;
-    filter: blur(5px);
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0);
-  }
-}
-
-.iran-rtl-anim-blur {
-  animation: iranRtlBlur 0.4s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-
-/* 5. Wave / Soft Lift Animation */
-@keyframes iranRtlWave {
-  0% {
-    opacity: 0.3;
-    transform: translateY(5px) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.iran-rtl-anim-wave {
-  animation: iranRtlWave 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
 /* Minimal Light-Theme Toast Notification */

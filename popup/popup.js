@@ -16,10 +16,10 @@ const MODIFIER_CODES = new Set([
 
 document.addEventListener("DOMContentLoaded", async () => {
   const toggleInput = document.getElementById("toggle-rtl");
+  const toggleGlassInput = document.getElementById("toggle-glass-effect");
   const statusPill = document.getElementById("status-pill");
   const pageDomain = document.getElementById("page-domain");
   const unsupportedNotice = document.getElementById("unsupported-notice");
-  const animButtons = document.querySelectorAll(".anim-btn");
   const shortcutBox = document.getElementById("shortcut-box");
   const shortcutHint = document.getElementById("shortcut-hint");
   const shortcutDisplay = document.getElementById("shortcut-display");
@@ -32,12 +32,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     toggleInput.checked = enabled;
     statusPill.textContent = enabled ? "فعال" : "غیرفعال";
     statusPill.classList.toggle("active", enabled);
-  }
-
-  function setAnimUI(selectedAnim) {
-    animButtons.forEach((btn) => {
-      btn.classList.toggle("selected", btn.dataset.anim === selectedAnim);
-    });
   }
 
   function showNotice(text) {
@@ -97,8 +91,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // 1. Load saved settings
-  const settings = await chrome.storage.sync.get(["animation", "shortcut"]);
-  setAnimUI(settings.animation || "fade");
+  const settings = await chrome.storage.sync.get(["glassEffect", "shortcut"]);
+  toggleGlassInput.checked =
+    typeof settings.glassEffect === "boolean" ? settings.glassEffect : true;
   const savedShortcut = settings.shortcut || DEFAULT_SHORTCUT;
   shortcutDisplay.textContent = savedShortcut.display;
 
@@ -136,22 +131,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!activeTabId) return;
     const nextState = toggleInput.checked;
     setStatusUI(nextState);
-    const res = await sendTabMessage(activeTabId, {
+    let res = await sendTabMessage(activeTabId, {
       type: "IRAN_RTL_SET_STATE",
       enabled: nextState
     });
+    if (!res) {
+      // Retry injection if tab navigated or context restarted
+      const stateRes = await ensureContentScriptAndGetState(activeTabId);
+      if (stateRes) {
+        res = await sendTabMessage(activeTabId, {
+          type: "IRAN_RTL_SET_STATE",
+          enabled: nextState
+        });
+      }
+    }
     if (res) {
       setStatusUI(Boolean(res.enabled));
+    } else {
+      setStatusUI(!nextState);
+      showNotice("ارتباط با صفحه برقرار نشد. صفحه را یک‌بار رفرش کنید.");
     }
   });
 
-  // 4. Animation selection
-  animButtons.forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const anim = btn.dataset.anim;
-      setAnimUI(anim);
-      await chrome.storage.sync.set({ animation: anim });
-    });
+  // 4. Toggle Glass Light-Sweep Effect
+  toggleGlassInput.addEventListener("change", async () => {
+    await chrome.storage.sync.set({ glassEffect: toggleGlassInput.checked });
   });
 
   // 5. Custom Shortcut Recorder
